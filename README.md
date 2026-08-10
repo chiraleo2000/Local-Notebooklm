@@ -53,12 +53,25 @@ Deep dive: [docs/TECHNICAL.md](docs/TECHNICAL.md) · [docs/ARCHITECTURE.md](docs
 
 ---
 
-## Quick start
+## Resource requirements
 
-**Prerequisites:** Docker Desktop, ~32 GB RAM recommended, optional NVIDIA GPU.
+| Profile | RAM | Disk | GPU |
+|---------|-----|------|-----|
+| Minimum (CPU infra) | **16 GB** | **25 GB** | None |
+| Recommended | **32 GB** | **40–60 GB** | Optional NVIDIA |
+| Local chat (7B Q4) | **32 GB** | **50–80 GB** | **8 GB VRAM** |
+
+Details: [docs/SETUP.md](docs/SETUP.md) · [docs/HARDWARE.md](docs/HARDWARE.md)
+
+---
+
+## Quick start (Docker Compose)
 
 ```powershell
-# 1) Shared AI services (CPU-friendly override included)
+git clone https://github.com/chiraleo2000/Local-Notebooklm.git
+cd Local-Notebooklm
+
+# 1) Shared AI services (CPU-friendly override)
 cd local-stack
 copy .env.example .env
 docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d
@@ -69,9 +82,17 @@ copy .env.example .env
 docker compose up -d --build
 ```
 
-Open **http://localhost:3100** → Register → enable MFA → create a workspace → upload → chat.
+Open **http://localhost:3100** → Register → MFA → workspace → upload → chat.
 
-Full operator steps: [docs/SETUP.md](docs/SETUP.md) · Port map **3100–3199**: [docs/PORTS.md](docs/PORTS.md)
+Full install: [docs/SETUP.md](docs/SETUP.md) · Ports **3100–3199**: [docs/PORTS.md](docs/PORTS.md)
+
+### UI preview
+
+| Login | App |
+|-------|-----|
+| ![Login](docs/images/01-login.png) | ![App](docs/images/05-app-workspace.png) |
+
+Step-by-step screenshots: [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
 
 ---
 
@@ -95,10 +116,12 @@ Local-Notebooklm/
 
 | Doc | Audience |
 |-----|----------|
-| [USER_GUIDE.md](docs/USER_GUIDE.md) | End users (register, MFA, chat, quotas) |
+| [USER_GUIDE.md](docs/USER_GUIDE.md) | End users — **screenshots**, MFA, chat, quotas |
+| [SETUP.md](docs/SETUP.md) | Install, **resources**, Docker Compose |
+| [ROADMAP.md](docs/ROADMAP.md) | Planned improvements |
 | [TECHNICAL.md](docs/TECHNICAL.md) | Architecture & RAG |
 | [IMPLEMENTATION.md](docs/IMPLEMENTATION.md) | Extending / operating the code |
-| [SETUP.md](docs/SETUP.md) / [PORTS.md](docs/PORTS.md) | Install & ports |
+| [PORTS.md](docs/PORTS.md) | Host ports 3100–3199 |
 | [QUALITY.md](docs/QUALITY.md) / [SONARQUBE_IDE.md](docs/SONARQUBE_IDE.md) | Tests & SonarLint |
 | [CASE_STUDIES.md](docs/CASE_STUDIES.md) | SurfSense / Open Notebook notes |
 | [HARDWARE.md](docs/HARDWARE.md) | GPU / VRAM guidance |

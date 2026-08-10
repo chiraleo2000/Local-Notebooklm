@@ -1,4 +1,8 @@
-# Hardware — 8 GB VRAM profile
+# Hardware — profiles
+
+See also the install table in [SETUP.md](./SETUP.md).
+
+## 8 GB VRAM chat profile
 
 | Consumer | Device | Budget |
 |----------|--------|--------|
