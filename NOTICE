@@ -1,0 +1,29 @@
+# NOTICE — Attribution & Inspiration
+
+Local NotebookLM is an independent open-source project released under the **MIT License** (`LICENSE`).
+
+## Inspired by (not a fork / not a merge)
+
+This product was **architecturally inspired by** the following open-source NotebookLM alternatives. Their source code is **not merged** into `app/`. Clones under `case-studies/` are reference study bases only.
+
+### SurfSense
+- Project: [MODSetter/SurfSense](https://github.com/MODSetter/SurfSense)
+- Inspiration taken: Celery dual queues, Docling local ETL, hybrid pgvector + FTS + RRF retrieval, workspace-style tenancy patterns, OpenAI-compatible local model wiring.
+- License of upstream: see that repository’s `LICENSE` file (comply with their terms if you copy their code directly).
+
+### Open Notebook
+- Project: [lfnovo/open-notebook](https://github.com/lfnovo/open-notebook)
+- Inspiration taken: notebook → sources → embed → context-budgeted chat → transforms/podcasts product shape; token-aware chunking; OpenAI-compatible multi-endpoint providers; async job status patterns.
+- License of upstream: see that repository’s `LICENSE` file (comply with their terms if you copy their code directly).
+
+## What this project owns
+- Original application code under `app/`
+- Shared local stack under `local-stack/`
+- Documentation under `docs/`
+- Wiring notes under `run/`
+
+## Google NotebookLM
+“NotebookLM” is a product name associated with Google. This project is an **unofficial** local/self-hosted alternative and is **not** affiliated with, endorsed by, or sponsored by Google.
+
+## Third-party runtime components
+Docker images and models you pull (llama.cpp, Speaches, SearXNG, Crawl4AI, Postgres/pgvector, Redis, SonarQube, etc.) remain under their respective licenses. You must comply with those licenses when redistributing images or model weights.

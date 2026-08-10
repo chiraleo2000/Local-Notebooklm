@@ -1,0 +1,19 @@
+# NVIDIA GPU overlay for the llm service.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+services:
+  llm:
+    image: ghcr.io/ggerganov/llama.cpp:server-cuda
+    environment:
+      LLAMA_ARG_MODEL: /models/${LLM_MODEL_FILE:-Qwen2.5-7B-Instruct-Q4_K_M.gguf}
+      LLAMA_ARG_CTX_SIZE: ${LLM_CTX_SIZE:-4096}
+      LLAMA_ARG_N_GPU_LAYERS: ${LLM_N_GPU_LAYERS:-99}
+      LLAMA_ARG_HOST: 0.0.0.0
+      LLAMA_ARG_PORT: 8080
+      LLAMA_ARG_ALIAS: ${LLM_ALIAS:-qwen2.5-7b-instruct}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

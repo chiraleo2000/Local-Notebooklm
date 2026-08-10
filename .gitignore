@@ -1,0 +1,58 @@
+# Secrets
+**/.env
+**/.env.local
+**/.env.*.local
+!.env.example
+!**/.env.example
+
+# Case-study clones are reference-only; clone separately (see docs/CASE_STUDIES.md)
+case-studies/
+
+**/*.gguf
+**/.cache/
+**/huggingface/
+**/hf-hub-cache/
+**/ollama_models/
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/venv/
+**/*.egg-info/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+# Node
+**/node_modules/
+**/.next/
+**/dist/
+**/out/
+**/playwright-report/
+**/test-results/
+**/blob-report/
+
+# Docker / data volumes
+**/surreal_data/
+**/notebook_data/
+**/postgres_data/
+**/redis_data/
+**/uploads/
+**/data/uploads/
+app/backend/uploads/
+app/backend/artifacts/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Logs / coverage
+**/*.log
+**/coverage/
+.coverage
+htmlcov/
+**/coverage.xml

@@ -1,0 +1,104 @@
+# Local AI stack — zero vendor API keys
+# GPU only for llama.cpp LLM. Embeddings/TTS/STT/search on CPU.
+
+name: local-stack
+
+networks:
+  local-ai:
+    name: local-ai
+    driver: bridge
+
+volumes:
+  redis_data:
+  speaches_cache:
+  searxng_data:
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: local-redis
+    ports:
+      - "3103:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - local-ai
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  llm:
+    # CPU-safe default. For NVIDIA GPU: also pass -f docker-compose.gpu.yml
+    image: ghcr.io/ggerganov/llama.cpp:server
+    container_name: local-llm
+    ports:
+      - "3104:8080"
+    volumes:
+      - ./models:/models
+    environment:
+      LLAMA_ARG_MODEL: /models/${LLM_MODEL_FILE:-Qwen2.5-7B-Instruct-Q4_K_M.gguf}
+      LLAMA_ARG_CTX_SIZE: ${LLM_CTX_SIZE:-4096}
+      LLAMA_ARG_N_GPU_LAYERS: ${LLM_N_GPU_LAYERS:-0}
+      LLAMA_ARG_HOST: 0.0.0.0
+      LLAMA_ARG_PORT: 8080
+      LLAMA_ARG_ALIAS: ${LLM_ALIAS:-qwen2.5-7b-instruct}
+    networks:
+      - local-ai
+    restart: unless-stopped
+
+  embeddings:
+    image: ghcr.io/ggerganov/llama.cpp:server
+    container_name: local-embeddings
+    ports:
+      - "3105:8081"
+    volumes:
+      - ./models:/models
+    environment:
+      LLAMA_ARG_MODEL: /models/${EMBED_MODEL_FILE:-nomic-embed-text-v1.5.Q8_0.gguf}
+      LLAMA_ARG_EMBEDDING: 1
+      LLAMA_ARG_CTX_SIZE: ${EMBED_CTX_SIZE:-2048}
+      LLAMA_ARG_N_GPU_LAYERS: 0
+      LLAMA_ARG_HOST: 0.0.0.0
+      LLAMA_ARG_PORT: 8081
+      LLAMA_ARG_ALIAS: ${EMBED_ALIAS:-nomic-embed-text}
+    networks:
+      - local-ai
+    restart: unless-stopped
+
+  speaches:
+    image: ghcr.io/speaches-ai/speaches:latest-cpu
+    container_name: local-speaches
+    ports:
+      - "3106:8000"
+    volumes:
+      - speaches_cache:/home/ubuntu/.cache/huggingface/hub
+    networks:
+      - local-ai
+    restart: unless-stopped
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: local-searxng
+    ports:
+      - "3107:8080"
+    volumes:
+      - ./searxng:/etc/searxng:rw
+      - searxng_data:/var/cache/searxng
+    environment:
+      SEARXNG_BASE_URL: http://localhost:3107/
+    networks:
+      - local-ai
+    restart: unless-stopped
+
+  crawl4ai:
+    image: unclecode/crawl4ai:latest
+    container_name: local-crawl4ai
+    ports:
+      - "3108:11235"
+    networks:
+      - local-ai
+    restart: unless-stopped
+    shm_size: 1g

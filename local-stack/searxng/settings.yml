@@ -1,0 +1,10 @@
+# Minimal SearXNG settings for local meta-search (no API keys)
+use_default_settings: true
+server:
+  secret_key: "change-me-local-searxng-secret"
+  limiter: false
+  image_proxy: true
+search:
+  formats:
+    - html
+    - json

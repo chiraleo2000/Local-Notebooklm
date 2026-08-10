@@ -1,0 +1,41 @@
+# SonarQube Community for local IDE/quality gate (host port 3190 in 3100-3199 range)
+services:
+  sonarqube:
+    image: sonarqube:community
+    container_name: local-sonarqube
+    ports:
+      - "3190:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonar_data:/opt/sonarqube/data
+      - sonar_logs:/opt/sonarqube/logs
+      - sonar_ext:/opt/sonarqube/extensions
+    networks:
+      - local-ai
+    restart: unless-stopped
+
+  sonar-db:
+    image: postgres:16-alpine
+    container_name: local-sonar-db
+    environment:
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: sonar
+      POSTGRES_DB: sonar
+    volumes:
+      - sonar_pg:/var/lib/postgresql/data
+    networks:
+      - local-ai
+    # Note: default community image uses embedded H2; this DB is optional for advanced setups
+    profiles: ["with-db"]
+
+networks:
+  local-ai:
+    external: true
+    name: local-ai
+
+volumes:
+  sonar_data:
+  sonar_logs:
+  sonar_ext:
+  sonar_pg:

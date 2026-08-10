@@ -1,0 +1,121 @@
+networks:
+  local-ai:
+    external: true
+    name: local-ai
+
+volumes:
+  pgdata:
+  uploads:
+  artifacts:
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: lnm
+      POSTGRES_PASSWORD: lnm
+      POSTGRES_DB: local_notebooklm
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "3102:5432"
+    networks:
+      - local-ai
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lnm -d local_notebooklm"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    build: ./backend
+    environment:
+      SERVICE_ROLE: migrate
+      DATABASE_URL_SYNC: postgresql://lnm:lnm@db:5432/local_notebooklm
+      DATABASE_URL: postgresql+asyncpg://lnm:lnm@db:5432/local_notebooklm
+      REDIS_URL: redis://redis:6379/0
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-local-dev-app-secret-change-me}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - local-ai
+    restart: "no"
+
+  api:
+    build: ./backend
+    environment:
+      SERVICE_ROLE: api
+      DATABASE_URL: postgresql+asyncpg://lnm:lnm@db:5432/local_notebooklm
+      DATABASE_URL_SYNC: postgresql://lnm:lnm@db:5432/local_notebooklm
+      REDIS_URL: redis://redis:6379/0
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-local-dev-app-secret-change-me}
+      LLM_BASE_URL: http://llm:8080/v1
+      EMBED_BASE_URL: http://embeddings:8081/v1
+      SPEACHES_BASE_URL: http://speaches:8000/v1
+      SEARXNG_URL: http://searxng:8080
+      CRAWL4AI_URL: http://crawl4ai:11235
+      CORS_ORIGINS: http://localhost:3100,http://127.0.0.1:3100
+      UPLOAD_DIR: /data/uploads
+      ARTIFACT_DIR: /data/artifacts
+    volumes:
+      - uploads:/data/uploads
+      - artifacts:/data/artifacts
+    ports:
+      - "3101:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - local-ai
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    environment:
+      SERVICE_ROLE: worker
+      DATABASE_URL: postgresql+asyncpg://lnm:lnm@db:5432/local_notebooklm
+      DATABASE_URL_SYNC: postgresql://lnm:lnm@db:5432/local_notebooklm
+      REDIS_URL: redis://redis:6379/0
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-local-dev-app-secret-change-me}
+      LLM_BASE_URL: http://llm:8080/v1
+      EMBED_BASE_URL: http://embeddings:8081/v1
+      SPEACHES_BASE_URL: http://speaches:8000/v1
+      SEARXNG_URL: http://searxng:8080
+      CRAWL4AI_URL: http://crawl4ai:11235
+      UPLOAD_DIR: /data/uploads
+      ARTIFACT_DIR: /data/artifacts
+    volumes:
+      - uploads:/data/uploads
+      - artifacts:/data/artifacts
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - local-ai
+    restart: unless-stopped
+
+  beat:
+    build: ./backend
+    environment:
+      SERVICE_ROLE: beat
+      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL_SYNC: postgresql://lnm:lnm@db:5432/local_notebooklm
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-local-dev-app-secret-change-me}
+    depends_on:
+      - worker
+    networks:
+      - local-ai
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3101
+    ports:
+      - "3100:3000"
+    depends_on:
+      - api
+    networks:
+      - local-ai
+    restart: unless-stopped

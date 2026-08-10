@@ -1,0 +1,66 @@
+# Open Notebook case study — attach to local-stack (no Ollama, no cloud API keys)
+#
+# Prerequisites:
+#   docker network create local-ai   # or start local-stack first
+#   docker compose -f ../../local-stack/docker-compose.yml up -d
+#
+# Usage:
+#   copy .env.example .env
+#   docker compose up -d
+#
+# Then in UI: Settings → API Keys → OpenAI-Compatible
+#   LLM:        http://llm:8080/v1
+#   Embedding:  http://embeddings:8081/v1
+#   TTS/STT:    http://speaches:8000/v1
+# Host UI: http://localhost:3110  |  API: http://localhost:3111
+# API key: any non-empty string (e.g. local)
+
+name: open-notebook-study
+
+networks:
+  local-ai:
+    external: true
+    name: local-ai
+
+volumes:
+  surreal_data:
+  notebook_data:
+
+services:
+  surrealdb:
+    image: surrealdb/surrealdb:v2
+    command: start --log info --user root --pass root rocksdb:/mydata/mydatabase.db
+    user: root
+    ports:
+      - "127.0.0.1:3112:8000"
+    volumes:
+      - surreal_data:/mydata
+    networks:
+      - local-ai
+    restart: unless-stopped
+
+  open_notebook:
+    image: lfnovo/open_notebook:v1-latest
+    ports:
+      - "3110:8502"
+      - "3111:5055"
+    environment:
+      - OPEN_NOTEBOOK_ENCRYPTION_KEY=${OPEN_NOTEBOOK_ENCRYPTION_KEY:-local-dev-encryption-change-me}
+      - SURREAL_URL=ws://surrealdb:8000/rpc
+      - SURREAL_USER=root
+      - SURREAL_PASSWORD=root
+      - SURREAL_NAMESPACE=open_notebook
+      - SURREAL_DATABASE=open_notebook
+      - OPENAI_COMPATIBLE_BASE_URL=http://llm:8080/v1
+      - OPENAI_COMPATIBLE_BASE_URL_LLM=http://llm:8080/v1
+      - OPENAI_COMPATIBLE_BASE_URL_EMBEDDING=http://embeddings:8081/v1
+      - OPENAI_COMPATIBLE_BASE_URL_TTS=http://speaches:8000/v1
+      - OPENAI_COMPATIBLE_BASE_URL_STT=http://speaches:8000/v1
+      - OPENAI_COMPATIBLE_API_KEY=local
+    volumes:
+      - notebook_data:/app/data
+    depends_on:
+      - surrealdb
+    networks:
+      - local-ai
+    restart: unless-stopped
